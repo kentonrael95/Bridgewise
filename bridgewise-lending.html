@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bridgewise Lending — Commercial Lending</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07090F;--bg1:#0B0E18;--bg2:#111622;--bg3:#161D2C;
+  --surface:#1C2335;--surface2:#222B3E;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.1);--border3:rgba(255,255,255,0.18);
+  --text:#EDF1FF;--text2:rgba(237,241,255,0.52);--text3:rgba(237,241,255,0.28);
+  --blue:#4F8EF7;--blue2:#7AAEFF;--blue-glow:rgba(79,142,247,0.15);
+  --green:#3DD68C;--amber:#F5A623;--purple:#9B7FFF;
+  --font:'Plus Jakarta Sans',sans-serif;--body:'DM Sans',sans-serif;
+  --r:10px;--r2:16px;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+/* noise */
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.022;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:200px}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:300;height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;background:rgba(7,9,15,.8);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none}
+.lmark{width:28px;height:28px;border-radius:7px;background:var(--blue);display:flex;align-items:center;justify-content:center;font-family:var(--font);font-weight:800;font-size:11px;color:#fff}
+.lname{font-family:var(--font);font-size:15px;font-weight:700;color:var(--text);letter-spacing:-.01em}
+.lname span{color:var(--text3);font-weight:400}
+.nmid{display:flex;gap:2px}
+.na{color:var(--text2);font-size:13px;text-decoration:none;padding:5px 13px;border-radius:7px;transition:color .15s,background .15s}
+.na:hover{color:var(--text);background:rgba(255,255,255,.05)}
+.nr{display:flex;align-items:center;gap:7px}
+.nb{padding:6px 16px;border-radius:8px;font-size:12.5px;font-weight:500;cursor:pointer;font-family:var(--body);text-decoration:none;transition:all .15s;display:inline-flex;align-items:center;white-space:nowrap}
+.nb-g{background:transparent;border:1px solid var(--border2);color:var(--text3)}
+.nb-g:hover{border-color:var(--border3);color:var(--text2)}
+.nb-s{background:var(--blue);border:1px solid transparent;color:#fff}
+.nb-s:hover{background:var(--blue2)}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4rem;padding:100px 4rem 80px;max-width:1200px;margin:0 auto;position:relative}
+.hero-left{display:flex;flex-direction:column;gap:0}
+.hero-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(61,214,140,.08);border:1px solid rgba(61,214,140,.2);border-radius:100px;padding:5px 14px 5px 10px;margin-bottom:1.75rem;font-size:11.5px;font-weight:500;color:var(--green);letter-spacing:.04em;width:fit-content;animation:fu .6s ease both;opacity:0}
+.pdot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3;transform:scale(.7)}}
+h1{font-family:var(--font);font-size:clamp(40px,4.5vw,62px);font-weight:800;line-height:1.05;letter-spacing:-.03em;color:var(--text);margin-bottom:1.25rem;animation:fu .6s .1s ease both;opacity:0}
+h1 .gr{background:linear-gradient(110deg,var(--blue) 0%,var(--green) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:16px;color:var(--text2);line-height:1.72;margin-bottom:2rem;font-weight:300;max-width:420px;animation:fu .6s .2s ease both;opacity:0}
+.hero-btns{display:flex;gap:10px;margin-bottom:2.5rem;animation:fu .6s .3s ease both;opacity:0;flex-wrap:wrap}
+.btn{padding:12px 24px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;font-family:var(--body);text-decoration:none;transition:all .18s;display:inline-flex;align-items:center;gap:7px}
+.btn-p{background:var(--blue);border:1px solid transparent;color:#fff}
+.btn-p:hover{background:var(--blue2);box-shadow:0 0 28px rgba(79,142,247,.3);transform:translateY(-1px)}
+.btn-o{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.btn-o:hover{border-color:var(--border3);color:var(--text);background:rgba(255,255,255,.04)}
+.hero-trust{display:flex;align-items:center;gap:10px;animation:fu .6s .4s ease both;opacity:0}
+.trust-avs{display:flex}
+.tav{width:28px;height:28px;border-radius:50%;border:2px solid var(--bg);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--text2);margin-left:-8px}
+.tav:first-child{margin-left:0}
+.trust-txt{font-size:12.5px;color:var(--text3)}
+.trust-txt strong{color:var(--text2)}
+.hero-right{display:flex;align-items:center;justify-content:center;animation:fu .6s .25s ease both;opacity:0}
+@keyframes fu{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── TICKER ── */
+.tick-bar{overflow:hidden;background:var(--bg1);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:10px 0}
+.tick-track{display:flex;animation:tick 40s linear infinite;white-space:nowrap}
+.tick-track:hover{animation-play-state:paused}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ti{display:inline-flex;align-items:center;gap:6px;padding:0 2rem;font-size:12.5px;color:var(--text3);border-right:1px solid var(--border)}
+.ti strong{color:var(--text2);font-weight:500}
+.ti-r{color:var(--green);font-weight:500}
+
+/* ── SECTIONS ── */
+section{padding:96px 2rem}
+.wrap{max-width:1100px;margin:0 auto}
+.stag{display:inline-flex;align-items:center;gap:7px;font-size:10.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:14px}
+.stag::before{content:'';width:14px;height:1px;background:var(--blue)}
+h2.sh{font-family:var(--font);font-size:clamp(28px,3.5vw,44px);font-weight:800;line-height:1.1;letter-spacing:-.03em;color:var(--text);margin-bottom:.75rem}
+.sd{font-size:15.5px;color:var(--text2);max-width:480px;line-height:1.72;font-weight:300}
+
+/* ── PROGRAMS ── */
+#programs{background:var(--bg)}
+.ph{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:2rem;flex-wrap:wrap;gap:1.5rem}
+.fr{display:flex;gap:3px;background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:3px}
+.ft{padding:6px 15px;border-radius:6px;font-size:12px;font-weight:500;color:var(--text3);cursor:pointer;border:none;background:transparent;font-family:var(--body);transition:all .15s}
+.ft.on{background:var(--surface2);color:var(--text);border:1px solid var(--border2)}
+.ft:hover:not(.on){color:var(--text2)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden}
+.pc{background:var(--bg);padding:26px;cursor:pointer;transition:background .18s;position:relative;overflow:hidden}
+.pc:hover{background:var(--bg2)}
+.pc.feat{background:var(--bg2)}
+.pc::before{content:'';position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 0% 0%,rgba(79,142,247,.08),transparent 70%);transition:opacity .3s;pointer-events:none}
+.pc:hover::before{opacity:1}
+.pc-r1{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.pc-ico{font-size:20px;line-height:1}
+.pc-chip{font-size:9.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);background:var(--bg3);border:1px solid var(--border);border-radius:100px;padding:3px 9px}
+.pc.feat .pc-chip{color:var(--blue2);background:rgba(79,142,247,.08);border-color:rgba(79,142,247,.18)}
+.pc-name{font-family:var(--font);font-size:16px;font-weight:700;color:var(--text);margin-bottom:5px;letter-spacing:-.01em}
+.pc-desc{font-size:12.5px;color:var(--text3);line-height:1.55;margin-bottom:18px;min-height:34px}
+.pc-ms{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pm{background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:9px 8px;text-align:center;transition:background .18s}
+.pc:hover .pm{background:var(--surface)}
+.pm-l{font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);display:block;margin-bottom:2px}
+.pm-v{font-family:var(--font);font-size:12.5px;font-weight:700;color:var(--text);display:block}
+.pc.feat .pm-v{color:var(--blue2)}
+
+/* ── HOW IT WORKS ── */
+#how{background:var(--bg1)}
+.how-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+.steps-list{display:flex;flex-direction:column;gap:0}
+.step-item{display:flex;gap:1.25rem;padding:1.5rem 0;border-bottom:1px solid var(--border);position:relative}
+.step-item:last-child{border-bottom:none}
+.step-num-box{width:36px;height:36px;border-radius:9px;background:var(--surface);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:var(--font);font-size:12px;font-weight:800;color:var(--blue);flex-shrink:0}
+.step-body h3{font-family:var(--font);font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px;letter-spacing:-.01em}
+.step-body p{font-size:13px;color:var(--text3);line-height:1.6}
+.how-visual{display:flex;align-items:center;justify-content:center}
+
+/* ── WHY ── */
+#why{background:var(--bg)}
+.why-grid{display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+.feat-list{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden}
+.fi{background:var(--bg);padding:1.6rem;transition:background .18s}
+.fi:hover{background:var(--bg2)}
+.fi-ic{width:34px;height:34px;border-radius:8px;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:1rem}
+.fi h3{font-family:var(--font);font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px}
+.fi p{font-size:12.5px;color:var(--text3);line-height:1.6}
+.why-visual{display:flex;align-items:center;justify-content:center}
+
+/* ── CTA ── */
+#cta{background:var(--bg1);padding:80px 2rem}
+.cta-box{max-width:680px;margin:0 auto;background:var(--bg2);border:1px solid var(--border2);border-radius:22px;padding:60px;text-align:center;position:relative;overflow:hidden}
+.cta-box::before{content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:500px;height:300px;background:radial-gradient(ellipse,rgba(79,142,247,.09) 0%,transparent 68%);pointer-events:none}
+.cta-box h2{font-family:var(--font);font-size:clamp(28px,4vw,42px);font-weight:800;color:var(--text);line-height:1.1;letter-spacing:-.03em;margin-bottom:.9rem;position:relative}
+.cta-box .csub{font-size:15px;color:var(--text2);margin-bottom:1.75rem;font-weight:300;line-height:1.7;position:relative}
+.cta-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;position:relative}
+.cta-note{font-size:11px;color:var(--text3);margin-top:1rem;position:relative}
+
+/* ── FOOTER ── */
+footer{background:var(--bg);border-top:1px solid var(--border);padding:36px 2rem}
+.fi2{max-width:1100px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.5rem}
+.fb{font-family:var(--font);font-size:14px;font-weight:700;color:var(--text2)}
+.fb span{color:var(--text3);font-weight:400}
+.fl{display:flex;gap:1.25rem;list-style:none}
+.fl a{font-size:12px;color:var(--text3);text-decoration:none;transition:color .15s}
+.fl a:hover{color:var(--text2)}
+.fc2{font-size:11px;color:var(--text3)}
+
+/* ── REVEAL ── */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .55s ease,transform .55s ease}
+.rv.in{opacity:1;transform:none}
+
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--surface2);border-radius:3px}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;padding:100px 1.5rem 60px;text-align:center}
+  .hero-left{align-items:center}
+  .hero-btns{justify-content:center}
+  .hero-right{display:none}
+  .how-grid,.why-grid{grid-template-columns:1fr}
+  .nmid{display:none}
+  section{padding:64px 1.25rem}
+}
+@media(max-width:600px){
+  .feat-list{grid-template-columns:1fr}
+  nav{padding:0 1.25rem}
+  .cta-box{padding:36px 20px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">
+    <div class="lmark">BW</div>
+    <span class="lname">Bridgewise <span>Lending</span></span>
+  </a>
+  <div class="nmid">
+    <a href="#programs" class="na">Programs</a>
+    <a href="#how" class="na">How It Works</a>
+    <a href="#why" class="na">Why Us</a>
+  </div>
+  <div class="nr">
+    <a href="#cta" class="nb nb-g">Log in</a>
+    <a href="#cta" class="nb nb-s">Start Originating →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div style="position:relative;overflow:hidden;background:var(--bg)">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 60% 40%,rgba(79,142,247,.1) 0%,transparent 70%);pointer-events:none"></div>
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 40% 50% at 20% 80%,rgba(61,214,140,.06) 0%,transparent 65%);pointer-events:none"></div>
+  <div class="hero">
+    <!-- LEFT COPY -->
+    <div class="hero-left">
+      <div class="hero-pill"><span class="pdot"></span>Now Lending · All 50 States</div>
+      <h1>Commercial lending <span class="gr">built for closers.</span></h1>
+      <p class="hero-sub">14 programs from fix-and-flip to $25M commercial bridge. Fast decisions, flexible underwriting, and a team that moves as fast as you do.</p>
+      <div class="hero-btns">
+        <a href="#programs" class="btn btn-p">Explore Programs</a>
+        <a href="#cta" class="btn btn-o">Submit a Scenario →</a>
+      </div>
+      <div class="hero-trust">
+        <div class="trust-avs">
+          <div class="tav" style="background:#1e3a5f;color:#7AAEFF">JM</div>
+          <div class="tav" style="background:#1a3d2b;color:#3DD68C">SR</div>
+          <div class="tav" style="background:#2d1f4a;color:#9B7FFF">KP</div>
+          <div class="tav" style="background:#3a2a10;color:#F5A623">DL</div>
+        </div>
+        <span class="trust-txt"><strong>500+ investors & brokers</strong> trust Bridgewise</span>
+      </div>
+    </div>
+
+    <!-- RIGHT ILLUSTRATION: App Dashboard Mockup -->
+    <div class="hero-right">
+      <svg viewBox="0 0 480 520" width="480" height="520" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;filter:drop-shadow(0 40px 80px rgba(0,0,0,.6))">
+        <defs>
+          <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1C2335"/>
+            <stop offset="100%" stop-color="#111622"/>
+          </linearGradient>
+          <linearGradient id="blueGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#4F8EF7"/>
+            <stop offset="100%" stop-color="#3DD68C"/>
+          </linearGradient>
+          <linearGradient id="barGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#4F8EF7" stop-opacity="1"/>
+            <stop offset="100%" stop-color="#4F8EF7" stop-opacity=".2"/>
+          </linearGradient>
+          <linearGradient id="barGrad2" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#3DD68C" stop-opacity="1"/>
+            <stop offset="100%" stop-color="#3DD68C" stop-opacity=".2"/>
+          </linearGradient>
+          <filter id="blur4"><feGaussianBlur stdDeviation="4"/></filter>
+          <clipPath id="mainClip"><rect width="480" height="520" rx="20"/></clipPath>
+        </defs>
+
+        <!-- Main card bg -->
+        <rect width="480" height="520" rx="20" fill="url(#cardGrad)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+
+        <!-- Top bar -->
+        <rect width="480" height="52" rx="0" fill="#161D2C"/>
+        <rect y="52" width="480" height="1" fill="rgba(255,255,255,0.07)"/>
+        <!-- Traffic lights -->
+        <circle cx="22" cy="26" r="5" fill="#FF5F57"/>
+        <circle cx="38" cy="26" r="5" fill="#FEBC2E"/>
+        <circle cx="54" cy="26" r="5" fill="#28C840"/>
+        <!-- Title in bar -->
+        <text x="240" y="31" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600" fill="rgba(255,255,255,0.6)">Bridgewise · Deal Dashboard</text>
+        <!-- Avatar in bar -->
+        <circle cx="452" cy="26" r="13" fill="#1C2335" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+        <text x="452" y="31" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="700" fill="#7AAEFF">JM</text>
+
+        <!-- KPI row -->
+        <g transform="translate(20, 72)">
+          <!-- KPI 1 -->
+          <rect width="132" height="72" rx="10" fill="#111622" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+          <text x="14" y="24" font-family="DM Sans, sans-serif" font-size="9" fill="rgba(237,241,255,0.35)" letter-spacing="1">ACTIVE LOANS</text>
+          <text x="14" y="48" font-family="Plus Jakarta Sans, sans-serif" font-size="26" font-weight="800" fill="#EDF1FF">24</text>
+          <text x="72" y="48" font-family="DM Sans, sans-serif" font-size="10" fill="#3DD68C" font-weight="500">↑ 12%</text>
+
+          <!-- KPI 2 -->
+          <rect x="144" width="132" height="72" rx="10" fill="#111622" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+          <text x="158" y="24" font-family="DM Sans, sans-serif" font-size="9" fill="rgba(237,241,255,0.35)" letter-spacing="1">VOLUME</text>
+          <text x="158" y="48" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="800" fill="#EDF1FF">$8.2M</text>
+          <text x="220" y="48" font-family="DM Sans, sans-serif" font-size="10" fill="#3DD68C" font-weight="500">↑ 8%</text>
+
+          <!-- KPI 3 -->
+          <rect x="288" width="172" height="72" rx="10" fill="url(#blueGrad)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+          <text x="302" y="24" font-family="DM Sans, sans-serif" font-size="9" fill="rgba(255,255,255,0.6)" letter-spacing="1">AVG CLOSE TIME</text>
+          <text x="302" y="50" font-family="Plus Jakarta Sans, sans-serif" font-size="26" font-weight="800" fill="#fff">14 days</text>
+        </g>
+
+        <!-- Chart area -->
+        <g transform="translate(20, 162)">
+          <rect width="280" height="160" rx="10" fill="#111622" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+          <text x="14" y="24" font-family="DM Sans, sans-serif" font-size="9" fill="rgba(237,241,255,0.35)" letter-spacing="1">MONTHLY ORIGINATIONS</text>
+          <!-- Bar chart -->
+          <rect x="18" y="110" width="24" height="30" rx="4" fill="url(#barGrad)" opacity=".7"/>
+          <rect x="52" y="85" width="24" height="55" rx="4" fill="url(#barGrad)" opacity=".8"/>
+          <rect x="86" y="70" width="24" height="70" rx="4" fill="url(#barGrad)"/>
+          <rect x="120" y="55" width="24" height="85" rx="4" fill="url(#barGrad)"/>
+          <rect x="154" y="40" width="24" height="100" rx="4" fill="url(#barGrad)"/>
+          <rect x="188" y="30" width="24" height="110" rx="4" fill="url(#barGrad2)"/>
+          <rect x="222" y="22" width="24" height="118" rx="4" fill="url(#barGrad2)"/>
+          <!-- x labels -->
+          <text x="30" y="150" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8" fill="rgba(237,241,255,0.3)">Oct</text>
+          <text x="64" y="150" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8" fill="rgba(237,241,255,0.3)">Nov</text>
+          <text x="98" y="150" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8" fill="rgba(237,241,255,0.3)">Dec</text>
+          <text x="132" y="150" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8" fill="rgba(237,241,255,0.3)">Jan</text>
+          <text x="166" y="150" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8" fill="rgba(237,241,255,0.3)">Feb</text>
+          <text x="200" y="150" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8" fill="rgba(237,241,255,0.3)">Mar</text>
+          <text x="234" y="150" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8" fill="rgba(237,241,255,0.3)">Apr</text>
+        </g>
+
+        <!-- Active deals list -->
+        <g transform="translate(312, 162)">
+          <rect width="148" height="160" rx="10" fill="#111622" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+          <text x="14" y="24" font-family="DM Sans, sans-serif" font-size="9" fill="rgba(237,241,255,0.35)" letter-spacing="1">RECENT DEALS</text>
+          <!-- Deal rows -->
+          <g transform="translate(10, 36)">
+            <rect width="128" height="32" rx="6" fill="#161D2C"/>
+            <rect x="0" y="0" width="3" height="32" rx="2" fill="#4F8EF7"/>
+            <text x="12" y="13" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="700" fill="#EDF1FF">Fix &amp; Flip · Phoenix AZ</text>
+            <text x="12" y="25" font-family="DM Sans, sans-serif" font-size="8" fill="rgba(237,241,255,0.4)">$480K · 90% LTC</text>
+            <circle cx="116" cy="16" r="5" fill="rgba(61,214,140,.15)" stroke="none"/>
+            <circle cx="116" cy="16" r="2.5" fill="#3DD68C"/>
+          </g>
+          <g transform="translate(10, 76)">
+            <rect width="128" height="32" rx="6" fill="#161D2C"/>
+            <rect x="0" y="0" width="3" height="32" rx="2" fill="#3DD68C"/>
+            <text x="12" y="13" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="700" fill="#EDF1FF">Multifamily · Dallas TX</text>
+            <text x="12" y="25" font-family="DM Sans, sans-serif" font-size="8" fill="rgba(237,241,255,0.4)">$2.1M · 80% LTV</text>
+            <circle cx="116" cy="16" r="5" fill="rgba(61,214,140,.15)"/>
+            <circle cx="116" cy="16" r="2.5" fill="#3DD68C"/>
+          </g>
+          <g transform="translate(10, 116)">
+            <rect width="128" height="32" rx="6" fill="#161D2C"/>
+            <rect x="0" y="0" width="3" height="32" rx="2" fill="#9B7FFF"/>
+            <text x="12" y="13" font-family="Plus Jakarta Sans, sans-serif" font-size="9" font-weight="700" fill="#EDF1FF">Ground Up · Austin TX</text>
+            <text x="12" y="25" font-family="DM Sans, sans-serif" font-size="8" fill="rgba(237,241,255,0.4)">$750K · 85% LTC</text>
+            <circle cx="116" cy="16" r="5" fill="rgba(245,166,35,.15)"/>
+            <circle cx="116" cy="16" r="2.5" fill="#F5A623"/>
+          </g>
+        </g>
+
+        <!-- Term sheet card (floating below) -->
+        <g transform="translate(20, 340)">
+          <rect width="440" height="76" rx="10" fill="#161D2C" stroke="rgba(79,142,247,0.2)" stroke-width="1"/>
+          <!-- Icon -->
+          <rect x="14" y="14" width="48" height="48" rx="8" fill="rgba(79,142,247,.12)"/>
+          <text x="38" y="43" text-anchor="middle" font-size="22">📄</text>
+          <!-- Text -->
+          <text x="76" y="32" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#EDF1FF">Term Sheet Ready</text>
+          <text x="76" y="49" font-family="DM Sans, sans-serif" font-size="10" fill="rgba(237,241,255,0.45)">Fix &amp; Flip · 1842 Oak St, Tampa FL · $380,000</text>
+          <text x="76" y="63" font-family="DM Sans, sans-serif" font-size="10" fill="rgba(237,241,255,0.3)">9.99% rate · 12 mo · 90% LTC · Issued 2 min ago</text>
+          <!-- CTA pill -->
+          <rect x="356" y="22" width="70" height="28" rx="7" fill="#4F8EF7"/>
+          <text x="391" y="40" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="700" fill="#fff">Review →</text>
+        </g>
+
+        <!-- Progress bar card -->
+        <g transform="translate(20, 430)">
+          <rect width="440" height="72" rx="10" fill="#111622" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+          <text x="14" y="22" font-family="DM Sans, sans-serif" font-size="9" fill="rgba(237,241,255,0.35)" letter-spacing="1">PIPELINE HEALTH</text>
+          <!-- Bars -->
+          <g transform="translate(14, 32)">
+            <text x="0" y="10" font-family="DM Sans, sans-serif" font-size="8.5" fill="rgba(237,241,255,0.5)">Submitted</text>
+            <rect x="70" y="2" width="240" height="7" rx="3" fill="rgba(255,255,255,0.06)"/>
+            <rect x="70" y="2" width="190" height="7" rx="3" fill="#4F8EF7"/>
+            <text x="316" y="10" font-family="DM Sans, sans-serif" font-size="8" fill="#7AAEFF">79%</text>
+          </g>
+          <g transform="translate(14, 50)">
+            <text x="0" y="10" font-family="DM Sans, sans-serif" font-size="8.5" fill="rgba(237,241,255,0.5)">In Underwriting</text>
+            <rect x="70" y="2" width="240" height="7" rx="3" fill="rgba(255,255,255,0.06)"/>
+            <rect x="70" y="2" width="130" height="7" rx="3" fill="#3DD68C"/>
+            <text x="316" y="10" font-family="DM Sans, sans-serif" font-size="8" fill="#3DD68C">54%</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- TICKER -->
+<div class="tick-bar">
+  <div class="tick-track" id="ticker"></div>
+</div>
+
+<!-- PROGRAMS -->
+<section id="programs">
+  <div class="wrap">
+    <div class="ph">
+      <div>
+        <div class="stag">Loan Programs</div>
+        <h2 class="sh">Every deal type.<br>One lender.</h2>
+      </div>
+      <div class="fr" id="frow">
+        <button class="ft on" data-f="all">All</button>
+        <button class="ft" data-f="bridge">Bridge</button>
+        <button class="ft" data-f="rental">Rental</button>
+        <button class="ft" data-f="commercial">Commercial</button>
+      </div>
+    </div>
+    <div class="pgrid" id="pgrid"></div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="wrap">
+    <div class="how-grid">
+      <div>
+        <div class="stag">How It Works</div>
+        <h2 class="sh" style="margin-bottom:2rem">Scenario to funded<br>in days, not months.</h2>
+        <div class="steps-list">
+          <div class="step-item rv">
+            <div class="step-num-box">01</div>
+            <div class="step-body">
+              <h3>Submit Your Scenario</h3>
+              <p>Share the deal — property type, loan amount, borrower background. No fees, no commitment.</p>
+            </div>
+          </div>
+          <div class="step-item rv">
+            <div class="step-num-box">02</div>
+            <div class="step-body">
+              <h3>Same-Day Term Sheet</h3>
+              <p>Our team returns a full term sheet — rates, leverage, and structure — within hours.</p>
+            </div>
+          </div>
+          <div class="step-item rv">
+            <div class="step-num-box">03</div>
+            <div class="step-body">
+              <h3>In-House Underwriting</h3>
+              <p>Simple doc checklist. Our team handles underwriting start to finish and issues your commitment letter fast.</p>
+            </div>
+          </div>
+          <div class="step-item rv">
+            <div class="step-num-box">04</div>
+            <div class="step-body">
+              <h3>Fund & Close</h3>
+              <p>Close in as few as 10 business days. Funds wire on closing date — no surprises.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOW illustration: Term Sheet Flow -->
+      <div class="how-visual rv">
+        <svg viewBox="0 0 380 440" width="380" height="440" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;filter:drop-shadow(0 24px 60px rgba(0,0,0,.5))">
+          <defs>
+            <linearGradient id="g2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1C2335"/>
+              <stop offset="100%" stop-color="#111622"/>
+            </linearGradient>
+            <linearGradient id="progbar" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#4F8EF7"/>
+              <stop offset="100%" stop-color="#3DD68C"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Bg card -->
+          <rect width="380" height="440" rx="18" fill="url(#g2)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+
+          <!-- Header -->
+          <rect width="380" height="50" rx="18" fill="#161D2C"/>
+          <rect y="36" width="380" height="14" fill="#161D2C"/>
+          <rect y="50" width="380" height="1" fill="rgba(255,255,255,0.07)"/>
+          <text x="20" y="30" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="rgba(237,241,255,0.7)">📄 Term Sheet Preview</text>
+          <rect x="300" y="15" width="60" height="20" rx="6" fill="rgba(61,214,140,.15)" stroke="rgba(61,214,140,.25)" stroke-width="1"/>
+          <text x="330" y="29" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9" font-weight="600" fill="#3DD68C">● LIVE</text>
+
+          <!-- Property detail box -->
+          <g transform="translate(16, 66)">
+            <rect width="348" height="90" rx="10" fill="#0F1420" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+            <!-- Property icon area -->
+            <rect x="12" y="12" width="60" height="66" rx="7" fill="#161D2C"/>
+            <!-- Little house SVG inside -->
+            <polygon points="42,18 60,34 56,34 56,72 28,72 28,34 24,34" fill="none" stroke="rgba(79,142,247,0.5)" stroke-width="1.5" stroke-linejoin="round"/>
+            <rect x="36" y="50" width="12" height="22" rx="2" fill="rgba(79,142,247,0.3)"/>
+            <polygon points="42,14 64,33 20,33" fill="#1C2335" stroke="rgba(79,142,247,0.6)" stroke-width="1.5" stroke-linejoin="round"/>
+            <!-- Property info -->
+            <text x="84" y="28" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#EDF1FF">1842 Oak Street, Tampa FL 33601</text>
+            <text x="84" y="44" font-family="DM Sans, sans-serif" font-size="10" fill="rgba(237,241,255,0.45)">Fix &amp; Flip · Single Family · 1,840 sqft</text>
+            <text x="84" y="58" font-family="DM Sans, sans-serif" font-size="10" fill="rgba(237,241,255,0.45)">ARV: $560,000 · Purchase: $320,000</text>
+            <rect x="84" y="66" width="60" height="18" rx="5" fill="rgba(79,142,247,.12)" stroke="rgba(79,142,247,.2)" stroke-width="1"/>
+            <text x="114" y="78" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9" font-weight="600" fill="#7AAEFF">Bridge Loan</text>
+          </g>
+
+          <!-- Loan terms grid -->
+          <g transform="translate(16, 170)">
+            <text x="0" y="14" font-family="DM Sans, sans-serif" font-size="9" fill="rgba(237,241,255,0.3)" letter-spacing="1">LOAN TERMS</text>
+            <!-- 4 boxes -->
+            <rect y="22" width="80" height="56" rx="8" fill="#0F1420" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+            <text x="40" y="44" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#4F8EF7">90%</text>
+            <text x="40" y="56" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8.5" fill="rgba(237,241,255,0.35)">LTC</text>
+            <text x="40" y="70" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8" fill="rgba(237,241,255,0.25)">$380,000</text>
+
+            <rect x="89" y="22" width="80" height="56" rx="8" fill="#0F1420" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+            <text x="129" y="44" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#3DD68C">9.99%</text>
+            <text x="129" y="56" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8.5" fill="rgba(237,241,255,0.35)">Rate</text>
+            <text x="129" y="70" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8" fill="rgba(237,241,255,0.25)">Interest Only</text>
+
+            <rect x="178" y="22" width="80" height="56" rx="8" fill="#0F1420" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+            <text x="218" y="44" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="16" font-weight="800" fill="#F5A623">12 mo</text>
+            <text x="218" y="56" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8.5" fill="rgba(237,241,255,0.35)">Term</text>
+            <text x="218" y="70" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8" fill="rgba(237,241,255,0.25)">+ 6 mo ext.</text>
+
+            <rect x="267" y="22" width="81" height="56" rx="8" fill="#0F1420" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+            <text x="307" y="44" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="800" fill="#9B7FFF">2 pts</text>
+            <text x="307" y="56" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8.5" fill="rgba(237,241,255,0.35)">Origination</text>
+            <text x="307" y="70" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8" fill="rgba(237,241,255,0.25)">$7,600</text>
+          </g>
+
+          <!-- Timeline / progress -->
+          <g transform="translate(16, 262)">
+            <text x="0" y="14" font-family="DM Sans, sans-serif" font-size="9" fill="rgba(237,241,255,0.3)" letter-spacing="1">CLOSING TIMELINE</text>
+            <rect y="24" width="348" height="8" rx="4" fill="rgba(255,255,255,0.06)"/>
+            <rect y="24" width="245" height="8" rx="4" fill="url(#progbar)"/>
+            <!-- Milestones -->
+            <circle cx="0" cy="28" r="5" fill="#4F8EF7"/>
+            <circle cx="87" cy="28" r="5" fill="#4F8EF7"/>
+            <circle cx="174" cy="28" r="5" fill="#4F8EF7"/>
+            <circle cx="245" cy="28" r="5" fill="#3DD68C"/>
+            <circle cx="348" cy="28" r="5" fill="#1C2335" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+            <text x="0" y="50" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8" fill="rgba(237,241,255,0.4)">Submit</text>
+            <text x="87" y="50" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8" fill="rgba(237,241,255,0.4)">Term Sheet</text>
+            <text x="174" y="50" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8" fill="rgba(237,241,255,0.4)">Commit</text>
+            <text x="245" y="50" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8" fill="#3DD68C">Today</text>
+            <text x="348" y="50" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8" fill="rgba(237,241,255,0.25)">Close</text>
+          </g>
+
+          <!-- Checklist items -->
+          <g transform="translate(16, 334)">
+            <text x="0" y="14" font-family="DM Sans, sans-serif" font-size="9" fill="rgba(237,241,255,0.3)" letter-spacing="1">DUE DILIGENCE</text>
+            <!-- items -->
+            <g transform="translate(0, 22)">
+              <rect width="10" height="10" rx="2" fill="#3DD68C"/>
+              <text x="6" y="8" text-anchor="middle" font-family="DM Sans" font-size="8" fill="#fff" font-weight="700">✓</text>
+              <text x="18" y="9" font-family="DM Sans, sans-serif" font-size="10" fill="rgba(237,241,255,0.6)">Title commitment received</text>
+            </g>
+            <g transform="translate(0, 40)">
+              <rect width="10" height="10" rx="2" fill="#3DD68C"/>
+              <text x="6" y="8" text-anchor="middle" font-family="DM Sans" font-size="8" fill="#fff" font-weight="700">✓</text>
+              <text x="18" y="9" font-family="DM Sans, sans-serif" font-size="10" fill="rgba(237,241,255,0.6)">Appraisal / BPO ordered</text>
+            </g>
+            <g transform="translate(0, 58)">
+              <rect width="10" height="10" rx="2" fill="#3DD68C"/>
+              <text x="6" y="8" text-anchor="middle" font-family="DM Sans" font-size="8" fill="#fff" font-weight="700">✓</text>
+              <text x="18" y="9" font-family="DM Sans, sans-serif" font-size="10" fill="rgba(237,241,255,0.6)">Borrower entity docs verified</text>
+            </g>
+            <g transform="translate(180, 22)">
+              <rect width="10" height="10" rx="2" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+              <text x="18" y="9" font-family="DM Sans, sans-serif" font-size="10" fill="rgba(237,241,255,0.35)">Insurance binder</text>
+            </g>
+            <g transform="translate(180, 40)">
+              <rect width="10" height="10" rx="2" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+              <text x="18" y="9" font-family="DM Sans, sans-serif" font-size="10" fill="rgba(237,241,255,0.35)">Wire instructions</text>
+            </g>
+            <g transform="translate(180, 58)">
+              <rect width="10" height="10" rx="2" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.15)" stroke-width="1"/>
+              <text x="18" y="9" font-family="DM Sans, sans-serif" font-size="10" fill="rgba(237,241,255,0.35)">Final walkthrough</text>
+            </g>
+          </g>
+
+          <!-- CTA row -->
+          <g transform="translate(16, 406)">
+            <rect width="222" height="22" rx="6" fill="rgba(79,142,247,0.08)" stroke="rgba(79,142,247,0.15)" stroke-width="1"/>
+            <text x="111" y="15" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9" fill="rgba(79,142,247,0.8)">📋 3 items remaining to close</text>
+            <rect x="232" width="116" height="22" rx="6" fill="#4F8EF7"/>
+            <text x="290" y="15" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="10" font-weight="700" fill="#fff">Accept Terms →</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY BRIDGEWISE -->
+<section id="why">
+  <div class="wrap">
+    <div class="why-grid">
+      <!-- WHY illustration: Program comparison cards -->
+      <div class="why-visual rv">
+        <svg viewBox="0 0 360 420" width="360" height="420" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;filter:drop-shadow(0 24px 60px rgba(0,0,0,.5))">
+          <defs>
+            <linearGradient id="g3" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1C2335"/>
+              <stop offset="100%" stop-color="#111622"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Main bg -->
+          <rect width="360" height="420" rx="18" fill="url(#g3)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+
+          <!-- Header -->
+          <text x="18" y="38" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="800" fill="#EDF1FF">Find your program</text>
+          <text x="18" y="56" font-family="DM Sans, sans-serif" font-size="11" fill="rgba(237,241,255,0.4)">14 loan programs, one platform</text>
+
+          <!-- Search bar -->
+          <rect x="16" y="68" width="328" height="34" rx="9" fill="#0F1420" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+          <text x="36" y="90" font-family="DM Sans, sans-serif" font-size="11" fill="rgba(237,241,255,0.25)">🔍  Search by property type or loan amount…</text>
+
+          <!-- Filter chips -->
+          <g transform="translate(16, 112)">
+            <rect width="52" height="20" rx="10" fill="#4F8EF7"/>
+            <text x="26" y="14" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9" font-weight="600" fill="#fff">All</text>
+
+            <rect x="58" width="52" height="20" rx="10" fill="#0F1420" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <text x="84" y="14" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9" fill="rgba(237,241,255,0.4)">Bridge</text>
+
+            <rect x="116" width="52" height="20" rx="10" fill="#0F1420" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <text x="142" y="14" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9" fill="rgba(237,241,255,0.4)">Rental</text>
+
+            <rect x="174" width="76" height="20" rx="10" fill="#0F1420" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+            <text x="212" y="14" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9" fill="rgba(237,241,255,0.4)">Commercial</text>
+          </g>
+
+          <!-- Program cards stacked -->
+          <!-- Card 1 - Fix & Flip -->
+          <g transform="translate(16, 142)">
+            <rect width="328" height="64" rx="10" fill="#0F1420" stroke="rgba(79,142,247,0.25)" stroke-width="1"/>
+            <rect width="4" height="64" rx="2" fill="#4F8EF7"/>
+            <text x="18" y="22" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#EDF1FF">🔨  Fix &amp; Flip</text>
+            <text x="18" y="38" font-family="DM Sans, sans-serif" font-size="10" fill="rgba(237,241,255,0.4)">1–4 unit residential · Purchase &amp; renovate</text>
+            <rect x="18" y="46" width="40" height="12" rx="4" fill="rgba(79,142,247,.12)"/>
+            <text x="38" y="55" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8" fill="#7AAEFF">Bridge</text>
+            <text x="220" y="26" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#4F8EF7">90% LTC</text>
+            <text x="220" y="40" font-family="DM Sans, sans-serif" font-size="10" fill="rgba(237,241,255,0.4)">9.99% · 12–18 mo</text>
+            <rect x="294" y="20" width="36" height="24" rx="6" fill="#4F8EF7"/>
+            <text x="312" y="35" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9" font-weight="600" fill="#fff">Apply</text>
+          </g>
+
+          <!-- Card 2 - Multifamily Bridge -->
+          <g transform="translate(16, 214)">
+            <rect width="328" height="64" rx="10" fill="#0F1420" stroke="rgba(61,214,140,0.2)" stroke-width="1"/>
+            <rect width="4" height="64" rx="2" fill="#3DD68C"/>
+            <text x="18" y="22" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#EDF1FF">🏢  Multifamily Bridge</text>
+            <text x="18" y="38" font-family="DM Sans, sans-serif" font-size="10" fill="rgba(237,241,255,0.4)">Multifamily &amp; mixed-use · Short-term</text>
+            <rect x="18" y="46" width="40" height="12" rx="4" fill="rgba(61,214,140,.1)"/>
+            <text x="38" y="55" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8" fill="#3DD68C">Bridge</text>
+            <text x="220" y="26" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#3DD68C">80% LTV</text>
+            <text x="220" y="40" font-family="DM Sans, sans-serif" font-size="10" fill="rgba(237,241,255,0.4)">9.99% · 12–24 mo</text>
+            <rect x="294" y="20" width="36" height="24" rx="6" fill="rgba(61,214,140,.15)" stroke="rgba(61,214,140,.3)" stroke-width="1"/>
+            <text x="312" y="35" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9" font-weight="600" fill="#3DD68C">Apply</text>
+          </g>
+
+          <!-- Card 3 - Ground Up -->
+          <g transform="translate(16, 286)">
+            <rect width="328" height="64" rx="10" fill="#0F1420" stroke="rgba(155,127,255,0.2)" stroke-width="1"/>
+            <rect width="4" height="64" rx="2" fill="#9B7FFF"/>
+            <text x="18" y="22" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#EDF1FF">🏗️  Ground Up</text>
+            <text x="18" y="38" font-family="DM Sans, sans-serif" font-size="10" fill="rgba(237,241,255,0.4)">New construction · Developers</text>
+            <rect x="18" y="46" width="40" height="12" rx="4" fill="rgba(155,127,255,.1)"/>
+            <text x="38" y="55" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="8" fill="#9B7FFF">Bridge</text>
+            <text x="220" y="26" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" fill="#9B7FFF">85% LTC</text>
+            <text x="220" y="40" font-family="DM Sans, sans-serif" font-size="10" fill="rgba(237,241,255,0.4)">9.99% · 18–24 mo</text>
+            <rect x="294" y="20" width="36" height="24" rx="6" fill="rgba(155,127,255,.15)" stroke="rgba(155,127,255,.3)" stroke-width="1"/>
+            <text x="312" y="35" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9" font-weight="600" fill="#9B7FFF">Apply</text>
+          </g>
+
+          <!-- View all row -->
+          <g transform="translate(16, 362)">
+            <rect width="328" height="40" rx="10" fill="#111622" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+            <text x="164" y="24" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="11" fill="rgba(237,241,255,0.35)">+ 11 more programs available</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Feature list -->
+      <div>
+        <div class="stag">Why Bridgewise</div>
+        <h2 class="sh" style="margin-bottom:2rem">Built for professionals<br>who move fast.</h2>
+        <div class="feat-list">
+          <div class="fi rv"><div class="fi-ic">⚡</div><h3>Speed & Certainty</h3><p>Term sheets in hours, commitments in days. Engineered around your timeline.</p></div>
+          <div class="fi rv"><div class="fi-ic">🧠</div><h3>Asset-Based Credit</h3><p>We evaluate deals on merit — not just FICO scores or tax returns.</p></div>
+          <div class="fi rv"><div class="fi-ic">🗂️</div><h3>14 Programs</h3><p>Fix-and-flip to $25M commercial bridge — every asset class covered.</p></div>
+          <div class="fi rv"><div class="fi-ic">🤝</div><h3>Broker-First</h3><p>We protect your client relationships and pay competitive referral fees.</p></div>
+          <div class="fi rv"><div class="fi-ic">📍</div><h3>All 50 States</h3><p>Actively lending nationwide. Wherever your portfolio grows, we're there.</p></div>
+          <div class="fi rv"><div class="fi-ic">🔒</div><h3>In-House Servicing</h3><p>One team from origination to payoff. No third-party handoffs.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta" style="padding:0 2rem 80px">
+  <div class="cta-box">
+    <h2>Ready to start<br>originating?</h2>
+    <p class="csub">Submit a scenario today. Get a term sheet within 24 hours. No cost, no commitment — just fast answers for your next deal.</p>
+    <div class="cta-acts">
+      <a href="mailto:originate@bridgewise.com" class="btn btn-p">Submit a Scenario →</a>
+      <a href="tel:+18005550000" class="btn btn-o">(800) 555-0000</a>
+    </div>
+    <p class="cta-note">Equal Housing Lender &nbsp;·&nbsp; NMLS #000000 &nbsp;·&nbsp; Licensed in all 50 states</p>
+  </div>
+</section>
+
+<footer>
+  <div class="fi2">
+    <div class="fb">Bridgewise <span>Lending</span></div>
+    <ul class="fl">
+      <li><a href="#programs">Programs</a></li>
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#why">Why Us</a></li>
+      <li><a href="#">Privacy</a></li>
+      <li><a href="#">NMLS Disclosure</a></li>
+    </ul>
+    <div class="fc2">© 2025 Bridgewise Lending. All rights reserved.</div>
+  </div>
+</footer>
+
+<script>
+const P=[
+  {e:'🔨',n:'Fix & Flip',d:'Purchase, restore, and renovate 1–4 unit residential properties.',ltv:'~90% LTC',t:'12–18 mo',r:'9.99%',tag:'bridge'},
+  {e:'🏠',n:'Single Family Rental',d:'Purchase or refinance single-family rental properties.',ltv:'~80% LTV',t:'30 yr',r:'5.96%',tag:'rental'},
+  {e:'🏗️',n:'Ground Up',d:'New construction financing for real estate developers.',ltv:'~85% LTC',t:'18–24 mo',r:'9.99%',tag:'bridge'},
+  {e:'🏢',n:'Multifamily Bridge',d:'Bridge loans for multifamily and mixed-use real estate.',ltv:'~80% LTV',t:'12–24 mo',r:'9.99%',tag:'bridge',feat:true},
+  {e:'📈',n:'Rental Portfolios',d:'Long-term capital to stabilize and hold rental properties.',ltv:'~75% LTV',t:'30 yr',r:'6.99%',tag:'rental'},
+  {e:'🏢',n:'Multifamily Term',d:'Long-term loans for multifamily and mixed-use rentals.',ltv:'~80% LTV',t:'5–30 yr',r:'6.99%',tag:'commercial'},
+  {e:'💰',n:'0 Down Fix & Flip',d:'Network program for experienced flippers — 0 down up to 70% ARV.',ltv:'100%/70%ARV',t:'12–18 mo',r:'12.9%',tag:'bridge'},
+  {e:'🏙️',n:'Stabilized Bridge',d:'Short-term bridge financing for stabilized properties.',ltv:'~75% LTV',t:'12–24 mo',r:'9.99%',tag:'bridge'},
+  {e:'🏖️',n:'Airbnb / Vacation',d:'Short-term rental DSCR loans for Airbnb and vacation properties.',ltv:'70% LTV',t:'30 yr',r:'7%',tag:'rental'},
+  {e:'🏢',n:'Commercial DSCR',d:'DSCR for 5+ unit multifamily, mixed-use, office, retail, warehouse.',ltv:'75% MF/Mix',t:'5–30 yr',r:'10.49%',tag:'commercial'},
+  {e:'🔧',n:'Commercial Rehab',d:'Rehab loans for multifamily or mixed-use projects.',ltv:'~80% LTC',t:'12–24 mo',r:'12.74%',tag:'commercial'},
+  {e:'💳',n:'Credit-Impaired',d:'30-year term loans with no DSCR, flexible credit down to ~599 FICO.',ltv:'50–75%',t:'30 yr',r:'10.25%',tag:'rental'},
+  {e:'🌐',n:'Pure Commercial',d:'Bridge up to $25M for industrial, warehouse, self-storage, retail.',ltv:'70% LTV',t:'12–36 mo',r:'12.49%',tag:'commercial'},
+  {e:'🏞️',n:'Land',d:'Fully entitled, shovel-ready land from $350k to $25M.',ltv:'35–50%',t:'12–36 mo',r:'11.99%',tag:'commercial'},
+];
+const TAGS={bridge:'Bridge',rental:'Rental',commercial:'Commercial'};
+function render(f){
+  const g=document.getElementById('pgrid');
+  const list=f==='all'?P:P.filter(x=>x.tag===f);
+  g.innerHTML=list.map(p=>`<div class="pc${p.feat?' feat':''}">
+    <div class="pc-r1"><span class="pc-ico">${p.e}</span><span class="pc-chip">${TAGS[p.tag]}</span></div>
+    <div class="pc-name">${p.n}</div>
+    <div class="pc-desc">${p.d}</div>
+    <div class="pc-ms">
+      <div class="pm"><span class="pm-l">LTV</span><span class="pm-v">${p.ltv}</span></div>
+      <div class="pm"><span class="pm-l">Term</span><span class="pm-v">${p.t}</span></div>
+      <div class="pm"><span class="pm-l">Rate</span><span class="pm-v">${p.r}</span></div>
+    </div>
+  </div>`).join('');
+}
+render('all');
+document.getElementById('frow').addEventListener('click',e=>{
+  const b=e.target.closest('.ft');if(!b)return;
+  document.querySelectorAll('.ft').forEach(t=>t.classList.remove('on'));
+  b.classList.add('on');render(b.dataset.f);
+});
+
+// Ticker
+const TI=[['Fix & Flip','9.99%'],['SFR 30yr','5.96%'],['Ground Up','9.99%'],['Multifamily Bridge','9.99%'],['Rental Portfolio','6.99%'],['Commercial DSCR','10.49%'],['Airbnb DSCR','7.00%'],['0-Down Flip','12.9%'],['Pure Commercial','12.49%'],['Land','11.99%'],['Stabilized Bridge','9.99%'],['Commercial Rehab','12.74%']];
+const tk=document.getElementById('ticker');
+const th=TI.map(([n,r])=>`<span class="ti"><strong>${n}</strong><span class="ti-r">${r}</span></span>`).join('');
+tk.innerHTML=th+th;
+
+// Reveal
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')})},{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
